@@ -39,3 +39,8 @@
 
 # debug information files
 *.dwo
+
+# Local build outputs
+/build/
+/restaurant_app
+/restaurant_tests

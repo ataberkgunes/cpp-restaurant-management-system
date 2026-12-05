@@ -1,66 +1,95 @@
-# Restaurant Order and Management System (C++)
+# Restaurant Order and Management System
 
-**Co-developed with:**  
-- Muhammet Doğukan Bingöl (https://github.com/ProfTR55)
+A console-based C++ application for restaurant ordering and management, developed as an Object-Oriented Programming course project.
 
+Co-developed with [Muhammet Doğukan Bingöl](https://github.com/ProfTR55).
 
-This project is a console-based Restaurant Order and Management System developed using the C++ language. The project was prepared as a term project to practically demonstrate the principles of Object-Oriented Programming (OOP).
+## Features
 
-## Project Goal
+- Select a restaurant and browse its menu.
+- Create customer orders and view order history.
+- Assign orders to a courier and update delivery status.
+- Add menu items and employees through the manager menu.
+- Order newly added menu items using dynamic menu numbering.
+- Validate numeric input and reject invalid menu selections.
 
-The main goal of the application is to model a real-life scenario using the fundamental concepts of OOP (Inheritance, Polymorphism, Encapsulation). The system consists of two main modules: customer and restaurant management.
+The application uses Turkish console prompts. Sample customer and employee records are fictional. Data is kept in memory and is not persisted after exit.
 
-Users can access the system to:
+## Object-oriented design
 
-- List different restaurants
-- Browse menus
-- Create orders and view order history
-
-Managers can:
-
-- Add new items to the menu
-- Add new employees to the system
-- List employee information
-
-## Demonstrated OOP Concepts
-
-- **Classes:** Well-defined classes such as `Restaurant`, `User`, `Customer`, `Employee`, `Manager`, `MenuItem`, `Order` are present.
-
-- **Inheritance:**
-  - `Customer` and `Employee` classes are derived from the `User` class.
-  - `Manager` and `DeliveryPerson` classes are derived from the `Employee` class.
-  - `FoodItem` and `DrinkItem` classes are derived from the `MenuItem` abstract class.
-
-- **Polymorphism:**
-  - Thanks to virtual functions like `displayInfo()` and `work()`, the correct method of the derived class is called via the base class pointer.
-  - The `MenuItem` pointer array can hold both `FoodItem` and `DrinkItem` objects.
-
-- **Abstract Classes:** Abstract classes like `MenuItem` and `Employee` are used to ensure that certain functions (`showItem()`, `work()` etc.) are compulsorily implemented by derived classes.
-
-- **Encapsulation:** Class data members are defined as `private` or `protected`, and controlled access to these members is provided only through the `public` interface (getter/setter methods).
-
-> **Note:** In line with the requirements of this project, STL (Standard Template Library) collections such as `std::vector` and `std::list` were not used to understand the basics of memory management. Instead, dynamic arrays and manual memory management (`new[]`, `delete[]`) were preferred.
-
-
-## How to Compile and Run
-
-You need a C++ compiler (e.g., g++) to compile and run the project.
-
-1. **Open your terminal/command prompt and navigate to the project folder** (e.g., after cloning from GitHub):
-
-```bash
-cd path/to/your/project-folder
+```mermaid
+classDiagram
+    User <|-- Customer
+    User <|-- Employee
+    Employee <|-- Manager
+    Employee <|-- DeliveryPerson
+    MenuItem <|-- FoodItem
+    MenuItem <|-- DrinkItem
+    Restaurant *-- MenuItem
+    Restaurant *-- Employee
+    Restaurant --> Manager
+    Customer *-- Order
+    Order *-- MenuItem
+    DeliveryPerson --> Order
 ```
 
-2. **Compile all `.cpp` files using the following command:**
+The project demonstrates inheritance, encapsulation, abstract classes, polymorphism and manual memory management. In keeping with the original course requirement, STL containers such as `std::vector` and `std::list` are not used. Dynamic arrays are intentionally retained.
+
+Restaurants own their menu items and employees. Customers own their orders, and couriers hold non-owning order references. Orders own independent copies of selected menu items.
+
+## Build and run
+
+Requirements: a C++11-compatible compiler and CMake 3.16 or later (or g++ for a direct build).
 
 ```bash
-g++ -o restaurant_app main.cpp user.cpp customer.cpp employee.cpp manager.cpp deliveryperson.cpp restaurant.cpp order.cpp menuitem.cpp fooditem.cpp drinkitem.cpp
+git clone https://github.com/ataberkgunes/cpp-restaurant-management-system.git
+cd cpp-restaurant-management-system
+cmake -S . -B build
+cmake --build build --config Release
 ```
 
-3. **After compilation is complete, run the application:**
+Linux/macOS (single-config generator):
 
 ```bash
-./restaurant_app.exe
+./build/restaurant_app
 ```
 
+Windows (Visual Studio generator, PowerShell):
+
+```powershell
+.\build\Release\restaurant_app.exe
+```
+
+For a single-config Windows generator, the executable is in `build/restaurant_app.exe`.
+
+Alternatively, compile directly with g++:
+
+```bash
+g++ -std=c++11 -Iinclude src/*.cpp -o restaurant_app
+./restaurant_app
+```
+
+On Windows, use `restaurant_app.exe` as the output filename and run `.\restaurant_app.exe`.
+
+## Tests
+
+```bash
+ctest --test-dir build -C Release --output-on-failure
+```
+
+The included regression test checks dynamic menu access, copying menu items into orders, total prices and order status.
+
+## Project structure
+
+```text
+include/     Class declarations
+src/         Application and class implementations
+tests/       Regression test
+CMakeLists.txt
+LICENSE
+README.md
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -1,7 +1,8 @@
 #include <iostream>
 #include <iomanip>
 #include <string>
-#include <limits>
+#include <cmath>
+#include <sstream>
 
 #include "restaurant.h"
 #include "manager.h"
@@ -18,37 +19,52 @@ void showManagerMenu();
 void handleManagerActions(Restaurant *restaurant);
 Customer *selectCustomer(Customer **customers, int customerCount);
 
+// Read a complete numeric line and reject trailing non-numeric input.
+template <typename T>
+bool readNumber(T& value)
+{
+    string line;
+    if (!getline(cin >> ws, line))
+        return false;
+    istringstream input(line);
+    T parsed{};
+    if (!(input >> parsed) || !(input >> ws).eof())
+        return false;
+    value = parsed;
+    return true;
+}
+
 int main()
 {
     // ---------- 1. RESTORAN VE KURULUMLARI ----------
     Restaurant *restaurant1 = new Restaurant("Lezzet Dunyasi", "Istanbul / Kadikoy");
-    Manager *manager1 = new Manager(1, "Dogukan Bingol", "dogukan@lezzet.com", 25000, "Manager");
+    Manager *manager1 = new Manager(1, "Demo Manager A", "manager.a@example.com", 25000, "Manager");
     restaurant1->setManager(manager1);
     manager1->setRestaurant(restaurant1);
-    DeliveryPerson *courier1 = new DeliveryPerson(2, "Kutay Keles", "kutay@lezzet.com", 15000, "Kurye");
+    DeliveryPerson *courier1 = new DeliveryPerson(2, "Demo Courier A", "courier.a@example.com", 15000, "Kurye");
     restaurant1->addEmployee(courier1);
-    restaurant1->addMenuItem(new FoodItem("1.Pizza", 120, 450));
-    restaurant1->addMenuItem(new FoodItem("2.Burger", 95, 350));
-    restaurant1->addMenuItem(new DrinkItem("3.Kola", 30, 330));
+    restaurant1->addMenuItem(new FoodItem("Pizza", 120, 450));
+    restaurant1->addMenuItem(new FoodItem("Burger", 95, 350));
+    restaurant1->addMenuItem(new DrinkItem("Kola", 30, 330));
 
     // ---------- 2. RESTORAN VE KURULUMLARI ----------
     Restaurant *restaurant2 = new Restaurant("Kebap Cenneti", "Ankara / Kızılay");
-    Manager *manager2 = new Manager(10, "Beyza Sude Aydin", "beyza@kebap.com", 28000, "Manager");
+    Manager *manager2 = new Manager(10, "Demo Manager B", "manager.b@example.com", 28000, "Manager");
     restaurant2->setManager(manager2);
     manager2->setRestaurant(restaurant2);
-    DeliveryPerson *courier2 = new DeliveryPerson(11, "Kutay Keles", "fatma@kebap.com", 16000, "Kurye");
+    DeliveryPerson *courier2 = new DeliveryPerson(11, "Demo Courier B", "courier.b@example.com", 16000, "Kurye");
     restaurant2->addEmployee(courier2);
-    restaurant2->addMenuItem(new FoodItem("1.Adana Kebap", 150, 600));
-    restaurant2->addMenuItem(new FoodItem("2.Lahmacun", 70, 300));
-    restaurant2->addMenuItem(new DrinkItem("3.Salgam Suyu", 20, 300));
+    restaurant2->addMenuItem(new FoodItem("Adana Kebap", 150, 600));
+    restaurant2->addMenuItem(new FoodItem("Lahmacun", 70, 300));
+    restaurant2->addMenuItem(new DrinkItem("Salgam Suyu", 20, 300));
 
     // ---------- MÜŞTERİLER (DYNAMIC ARRAY) ----------
     int customerCount = 3;
     Customer **customers = new Customer *[customerCount];
 
-    customers[0] = new Customer(100, "Taha Dinc", "taha@gmail.com", "Trabzon / Kalkınma");
-    customers[1] = new Customer(101, "Ataberk Günes", "atat@gmail.com", "Trabzon / Besirli");
-    customers[2] = new Customer(102, "Onur Karaahmetoglu", "omur@gmail.com", "Trabzon / Besirli");
+    customers[0] = new Customer(100, "Demo Customer A", "customer.a@example.com", "Demo Address A");
+    customers[1] = new Customer(101, "Demo Customer B", "customer.b@example.com", "Demo Address B");
+    customers[2] = new Customer(102, "Demo Customer C", "customer.c@example.com", "Demo Address C");
 
     int orderIDCounter = 1;
 
@@ -64,7 +80,12 @@ int main()
         cout << "2. " << restaurant2->getName() << endl;
         cout << "0. Programdan Cik" << endl;
         cout << "Seciminiz: ";
-        cin >> restaurantChoice;
+        if (!readNumber(restaurantChoice))
+        {
+            if (cin.eof()) break;
+            cout << "Gecersiz giris." << endl;
+            continue;
+        }
 
         if (restaurantChoice == 1)
         {
@@ -84,8 +105,6 @@ int main()
         else
         {
             cout << "Gecersiz secim, lutfen tekrar deneyin." << endl;
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             continue;
         }
 
@@ -98,17 +117,13 @@ int main()
         do
         {
             showMainMenu();
-            cin >> choice;
-            if (cin.fail())
+            if (!readNumber(choice))
             {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                if (cin.eof()) { choice = 0; break; }
                 cout << "Gecersiz giris, lutfen bir sayi girin." << endl;
                 choice = -1;
                 continue;
             }
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
             switch (choice)
             {
             case 1:
@@ -134,38 +149,23 @@ int main()
                 {
                     selectedRestaurant->showMenu();
                     cout << "Lutfen menudeki urunun numarasini girin (0 = Bitir): ";
-                    cin >> itemChoice;
-                    if (cin.fail())
+                    if (!readNumber(itemChoice))
                     {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                        if (cin.eof()) { itemChoice = 0; break; }
                         itemChoice = -1;
+                        cout << "Gecersiz giris." << endl;
                         continue;
                     }
 
-                    if (itemChoice > 0 && itemChoice <= 3)
-                    {
-                        if (selectedRestaurant == restaurant1)
-                        {
-                            if (itemChoice == 1)
-                                newOrder->addItem(new FoodItem("1.Pizza", 120, 450));
-                            else if (itemChoice == 2)
-                                newOrder->addItem(new FoodItem("2.Burger", 95, 350));
-                            else if (itemChoice == 3)
-                                newOrder->addItem(new DrinkItem("3.Kola", 30, 330));
-                        }
-                        else if (selectedRestaurant == restaurant2)
-                        {
-                            if (itemChoice == 1)
-                                newOrder->addItem(new FoodItem("1.Adana Kebap", 150, 600));
-                            else if (itemChoice == 2)
-                                newOrder->addItem(new FoodItem("2.Lahmacun", 70, 300));
-                            else if (itemChoice == 3)
-                                newOrder->addItem(new DrinkItem("3.Salgam Suyu", 20, 300));
-                        }
-                    }
+                    if (itemChoice == 0) break;
+                    const MenuItem* item = itemChoice > 0 ? selectedRestaurant->getMenuItem(itemChoice - 1) : nullptr;
+                    if (item != nullptr)
+                        newOrder->addItem(item->clone());
+                    else
+                        cout << "Gecersiz urun numarasi." << endl;
                 } while (itemChoice != 0);
 
+                if (cin.eof()) { delete newOrder; choice = 0; break; }
                 if (newOrder->getItemCount() > 0)
                 {
                     orderingCustomer->addOrder(newOrder);
@@ -201,7 +201,11 @@ int main()
                 {
                     cout << "1. Hazirlaniyor\n2. Yolda\n3. Teslim Edildi\nSecim: ";
                     int s;
-                    cin >> s;
+                    if (!readNumber(s) || s < 1 || s > 3)
+                    {
+                        cout << "Gecersiz durum." << endl;
+                        break;
+                    }
                     if (s == 1)
                         lastOrder->setStatus(PREPARING);
                     else if (s == 2)
@@ -239,8 +243,6 @@ int main()
     delete restaurant2;
     delete manager1;
     delete manager2;
-    delete courier1;
-    delete courier2;
 
     for (int i = 0; i < customerCount; ++i)
         delete customers[i];
@@ -261,11 +263,8 @@ Customer *selectCustomer(Customer **customers, int customerCount)
     cout << "Seciminiz: ";
 
     int choice;
-    cin >> choice;
-    if (cin.fail() || choice < 0 || choice > customerCount)
+    if (!readNumber(choice) || choice < 0 || choice > customerCount)
     {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         return nullptr;
     }
     if (choice == 0)
@@ -304,42 +303,45 @@ void handleManagerActions(Restaurant *restaurant)
     do
     {
         showManagerMenu();
-        cin >> managerChoice;
-        if (cin.fail())
+        if (!readNumber(managerChoice))
         {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            if (cin.eof()) return;
             managerChoice = -1;
             continue;
         }
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
         switch (managerChoice)
         {
         case 1:
         {
             cout << "Urun tipi (1: Yiyecek, 2: Icecek): ";
             int type;
-            cin >> type;
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            if (!readNumber(type) || (type != 1 && type != 2))
+            {
+                cout << "Gecersiz urun tipi." << endl;
+                break;
+            }
             cout << "Urun adi: ";
             string name;
             getline(cin, name);
             cout << "Fiyat: ";
             double price;
-            cin >> price;
+            if (!readNumber(price) || !isfinite(price) || price < 0 || name.empty())
+            {
+                cout << "Gecersiz urun bilgisi." << endl;
+                break;
+            }
             if (type == 1)
             {
                 cout << "Porsiyon (gr): ";
                 int portion;
-                cin >> portion;
+                if (!readNumber(portion) || portion <= 0) { cout << "Gecersiz porsiyon." << endl; break; }
                 restaurant->addMenuItem(new FoodItem(name, price, portion));
             }
             else if (type == 2)
             {
                 cout << "Hacim (ml): ";
                 int volume;
-                cin >> volume;
+                if (!readNumber(volume) || volume <= 0) { cout << "Gecersiz hacim." << endl; break; }
                 restaurant->addMenuItem(new DrinkItem(name, price, volume));
             }
             cout << "Urun basariyla menuye eklendi!" << endl;
@@ -355,7 +357,11 @@ void handleManagerActions(Restaurant *restaurant)
             getline(cin, email);
             cout << "Maas: ";
             double salary;
-            cin >> salary;
+            if (!readNumber(salary) || !isfinite(salary) || salary < 0 || name.empty() || email.empty())
+            {
+                cout << "Gecersiz calisan bilgisi." << endl;
+                break;
+            }
             int newId = 30 + restaurant->getEmployeeCount();
             restaurant->addEmployee(new DeliveryPerson(newId, name, email, salary, "Kurye"));
             cout << "Calisan basariyla eklendi!" << endl;
