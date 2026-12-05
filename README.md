@@ -4,6 +4,10 @@ A console-based C++ application for restaurant ordering and management, develope
 
 Co-developed with [Muhammet Doğukan Bingöl](https://github.com/ProfTR55).
 
+## Screenshot
+
+![Restaurant Management System running in a terminal](docs/screenshot.png)
+
 ## Features
 
 - Select a restaurant and browse its menu.
